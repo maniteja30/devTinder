@@ -2,20 +2,92 @@ const express = require("express");
 
 const app = express();
 
-app.use("/user", [(req, res, next)=>{  //handle any request
-    //route handler
-    console.log("1st response");
-    res.send("Response must be sent"); //if there is no response and nothing will happen it will keep loading until some time 
-    // next(); //without this the 2nd route handler won't be executed
-}, (req, res)=>{
-    console.log("2nd response");
-    res.send("second route handler");
-}])  // chain of route handlers possible but don't forget to use next()
-// we can send array of functions it will work or array of some functions and also single function like [,,],
+app.get("/getUserData", (req, res)=>{
+    try{
+        // logic of db call and get user data
+        throw new Error("Error");
+        res.send("user data sent");  // but what if there is some error ?
+    }
+    catch(err){
+        res.status(500).send("Something went wrong");
+    }
+ 
+})
+
+app.use("/", (err, req, res, next)=>{   //this order should be followed error should be first only always 
+    if(err){                            // one type of error handling geenral way is try catch approach
+        console.log("error");           // try to keep this towards the end 
+        res.status(500).send("Something went wrong");
+    }
+})
 
 app.listen(7777, ()=>{
     console.log("Server listening on port 7777");
 })
+
+
+
+
+
+// const { adminAuth, userAuth }  = require("./middlewares/auth");
+
+// // handle auth middlewares for all get, post, patch, delete requests
+// app.use("/admin", adminAuth);
+// app.get("/admin/getAllData", (req, res)=>{   // but first we need to check authorization of admin
+    
+//     // check if request is authorized if not then send error that you are not admin
+//     // but if admin is having multiple apis then do we need to do this again and again ? 
+
+//     res.send("All data sent");
+
+// });
+// app.get("/admin/daleteUser", (req, res)=>{
+//     // logic of delete a user
+//     res.send("Deleted a user");
+// });
+// app.post("/user/login", (req, res)=>{
+//     res.send("User logged in successfully");
+// });
+// app.get("/user", userAuth, (req, res)=>{
+//     res.send("User data sent");
+// });
+
+// app.listen(7777, ()=>{
+//     console.log("Server running on 7777");
+// });
+
+
+
+
+
+
+
+
+
+
+// app.use("/user", [(req, res, next)=>{  //handle any request
+//     //route handler
+//     console.log("1st response");
+//     res.send("Response must be sent"); //if there is no response and nothing will happen it will keep loading until some time 
+//     // next(); //without this the 2nd route handler won't be executed
+// }, (req, res)=>{
+//     console.log("2nd response");
+//     res.send("second route handler");
+// }])  // chain of route handlers/MIDDLEWARES possible but don't forget to use next()
+// // we can send array of functions it will work or array of some functions and also single function like [,,],
+// //or we can also do another app.use without doing another route handler function inside same app.use it will work same
+
+// //the main use of this next function and all is for middle wares
+// // Actually the function handling the route is route handler every function middle is MIDDLE WARE
+
+// app.listen(7777, ()=>{
+//     console.log("Server listening on port 7777");
+// })
+
+
+
+
+
 
 
 
