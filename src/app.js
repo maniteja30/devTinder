@@ -4,23 +4,65 @@ const User = require("./models/user");
 
 const app = express();
 
+app.use(express.json()); ///middle ware of express to convert json to javascript object and (already) attach it to req.body
+
 app.post("/signup", async (req, res)=>{
 
-    const userObj = {
-        firstName: "Pardhu",
-        lastName: "Nelluri",
-        email: "mani@teja.com",
-        password: "5678"
-    }
-    
+    const userObj = req.body;
     try{
-        const user = new User(userObj);
+        const user = new User(userObj);   //creating an instance of User model
         await user.save();
         res.send("User saved successfully");
     }catch(err){
         res.status(400).send("Some error in adding data:"+ err);
     }
 });
+
+app.get("/user", async (req, res)=>{
+    try{
+        fn = req.body.firstName;
+        const users = await User.find({firstName: fn});
+        res.send(users);
+    }catch(err){
+        res.status(400).send("Something went wrong");
+    }
+})
+
+app.get("/feed", async (req, res)=>{
+    try{
+        const users = await User.find({});
+        res.send(users);
+    }
+    catch(err){
+        res.send("Something went wrong");
+    }
+})
+
+app.delete("/user", async (req, res)=>{
+    const userId = req.body.userId;
+    try{
+        const user = await User.findByIdAndDelete(userId);
+        console.log(user);
+        res.send("User delete by id successfully"); 
+    }catch(err){
+        res.send("Something went wrong");
+    }
+})
+
+app.patch("/user", async (req, res)=>{
+    const email = req.body.email;
+    const user = await User.findOne({email: email});
+    const userId = user._id;
+    try{
+        const user = await User.findByIdAndUpdate(userId, req.body);
+        console.log(user);
+        res.send("User updated successfully");
+
+    }catch(err){
+        res.send("Something went wrong");
+    }
+})
+
 
 
 connectDB().then(()=>{
