@@ -1,29 +1,65 @@
 const express = require("express");
+const connectDB = require("./config/database");
+const User = require("./models/user");
 
 const app = express();
 
-app.get("/getUserData", (req, res)=>{
+app.post("/signup", async (req, res)=>{
+
+    const userObj = {
+        firstName: "Pardhu",
+        lastName: "Nelluri",
+        email: "mani@teja.com",
+        password: "5678"
+    }
+    
     try{
-        // logic of db call and get user data
-        throw new Error("Error");
-        res.send("user data sent");  // but what if there is some error ?
+        const user = new User(userObj);
+        await user.save();
+        res.send("User saved successfully");
+    }catch(err){
+        res.status(400).send("Some error in adding data:"+ err);
     }
-    catch(err){
-        res.status(500).send("Something went wrong");
-    }
+});
+
+
+connectDB().then(()=>{
+    console.log("Database connection established....");
+    app.listen(7777, ()=>{
+        console.log("Server listening on port 7777");
+    })
+}).catch((err)=>{
+    console.error("Database cannot be connected", err);
+});
+
+
+
+
+
+
+
+// app.get("/getUserData", (req, res)=>{
+//     try{
+//         // logic of db call and get user data
+//         throw new Error("Error");
+//         res.send("user data sent");  // but what if there is some error ?
+//     }
+//     catch(err){
+//         res.status(500).send("Something went wrong");
+//     }
  
-})
+// })
 
-app.use("/", (err, req, res, next)=>{   //this order should be followed error should be first only always 
-    if(err){                            // one type of error handling geenral way is try catch approach
-        console.log("error");           // try to keep this towards the end 
-        res.status(500).send("Something went wrong");
-    }
-})
+// app.use("/", (err, req, res, next)=>{   //this order should be followed error should be first only always 
+//     if(err){                            // one type of error handling geenral way is try catch approach
+//         console.log("error");           // try to keep this towards the end 
+//         res.status(500).send("Something went wrong");      //if there is no error above this will not even be executed 
+//     }                                                      //this is special middle wares only for errors 
+// })
 
-app.listen(7777, ()=>{
-    console.log("Server listening on port 7777");
-})
+// app.listen(7777, ()=>{
+//     console.log("Server listening on port 7777");
+// })
 
 
 
